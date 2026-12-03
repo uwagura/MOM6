@@ -831,7 +831,10 @@ subroutine Calc_kappa_shear_vertex(u_in, v_in, h, T_in, S_in, tv, p_surf, kappa_
   if ((CS%id_S2_init>0) .or. CS%debug) diag_S2_init(:,:,:) = 0.0
   if (CS%id_N2_mean>0) diag_N2_mean(:,:,:) = 0.0
   if (CS%id_S2_mean>0) diag_S2_mean(:,:,:) = 0.0
-  kappa_vertex(:,:,:) = 0.0
+  ! An array assignment would zero only the host copy.
+  do concurrent (K=1:nz+1, J=G%JsdB:G%JedB, I=G%IsdB:G%IedB)
+    kappa_vertex(I,J,K) = 0.0
+  enddo
 
   ! The blocks stride by delta_i and delta_j rather than by the block size, because
   ! the corner interpolation reads the ii+1 and jj+1 neighbours of h_at_v and h_at_u;
